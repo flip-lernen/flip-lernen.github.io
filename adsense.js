@@ -2,7 +2,7 @@
  'use strict';
  // Set true only after installing a Google-certified CMP and confirming AdSense approval.
  const enabled = false;
- const publisher = 'ca-pub-6257997726103194', slot = '9198921798';
+ const publisher = 'ca-pub-2195115515424785', slot = '';
  const host = document.getElementById('flipAdSenseSide');
  const status = document.getElementById('flipAdSenseStatus');
  const wide = matchMedia('(min-width: 1481px)');
@@ -30,7 +30,7 @@
   host.append(label,ad);host.hidden=false;
   try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch{host.hidden=true;}
  }
- if(!enabled)return;
+ if(!enabled || !/^\d+$/.test(slot))return;
  status.textContent='Aktiviert · wartet auf CMP-Freigabe.';
  // Fail closed: only a successful, explicit TCF consent signal allows requests.
  // This is a conservative additional gate, not a replacement for a certified CMP.
