@@ -2,7 +2,7 @@
  'use strict';
  // Set true only after installing a Google-certified CMP and confirming AdSense approval.
  const enabled = false;
- const publisher = 'ca-pub-2195115515424785', slot = '';
+ const publisher = 'ca-pub-2195115515424785', slot = '7398076341';
  const host = document.getElementById('flipAdSenseSide');
  const status = document.getElementById('flipAdSenseStatus');
  const wide = matchMedia('(min-width: 1481px)');
@@ -26,7 +26,7 @@
   if(requested||!eligible())return;
   requested=true;
   const label=document.createElement('small');label.textContent='Anzeige';
-  const ad=document.createElement('ins');ad.className='adsbygoogle';ad.style.cssText='display:inline-block;width:120px;height:450px';ad.dataset.adClient=publisher;ad.dataset.adSlot=slot;
+  const ad=document.createElement('ins');ad.className='adsbygoogle';ad.style.cssText='display:inline-block;width:120px;height:400px';ad.dataset.adClient=publisher;ad.dataset.adSlot=slot;
   host.append(label,ad);host.hidden=false;
   try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch{host.hidden=true;}
  }

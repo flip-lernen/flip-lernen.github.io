@@ -1,6 +1,6 @@
 #flipAdSenseSide {position:absolute;top:110px;left:calc(50% + 600px);width:120px;box-sizing:content-box;text-align:center;}
 #flipAdSenseSide[hidden] {display:none!important}
-#flipAdSenseSide .adsbygoogle {display:inline-block;width:120px;height:450px;}
+#flipAdSenseSide .adsbygoogle {display:inline-block;width:120px;height:400px;}
 #flipAdSenseSide small {display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
 @media(max-width:1480px){#flipAdSenseSide{display:none!important}}
 .flip-adsense-admin{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px;}
