@@ -204,3 +204,7 @@ Die Bibliothek hat einen eigenen Hotbar-Tab zwischen Home und Kosmetik; Home ble
 ## Rückmeldung beim Veröffentlichen
 
 „Jetzt veröffentlichen“ prüft die Freigabe und den aktuellen Account jetzt ausdrücklich im Submit-Handler. Statt einer ausschließlich nativen Pflichtfeldprüfung oder stillen Rückkehr erscheinen Hinweise, Uploadstatus, Erfolg oder Fehler im Bibliotheksbereich. Die Freigabe bleibt erforderlich; ungültige Titel und Karten werden weiterhin vor dem Upload abgelehnt. Der Entwurf kopiert nur die Karten statt einer strukturierten Vollkopie aller lokalen Metadaten. Drei zusätzliche Regressionstests prüfen fehlende Freigabe, vollständigen Upload einschließlich Speicherung der Verknüpfung sowie Fehler und erneutes Versuchen.
+
+## Sichtbare Freigabe beim Box-Upload
+
+Die Freigabe ist eine hervorgehobene, vollständig antippbare Zeile „Box zum Teilen freigeben“. Ein festes 26-Pixel-Kontrollfeld und ein SVG-Haken ersetzen die vom Browser abhängige Darstellung; die Checkbox setzt globale Eingabe-Flex- und Paddingregeln explizit zurück. Tastaturfokus und native Checkbox-Semantik bleiben erhalten, die Freigabe startet weiterhin ausgeschaltet. Theme-Farben gelten auch für Rahmen und Haken.
