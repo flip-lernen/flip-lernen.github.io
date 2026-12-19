@@ -200,3 +200,7 @@ Dieses Update basiert auf dem aktuellen GitHub-Stand vom Commit 483a41e (New Acc
 ## Bibliothek als Haupttab
 
 Die Bibliothek hat einen eigenen Hotbar-Tab zwischen Home und Kosmetik; Home bleibt in der Mitte. „Entdecken“, „Meine Uploads“ und „Hochladen“ sind eigene Bereiche innerhalb der Bibliothek. Der Hochladen-Bereich zeigt die aktiven eigenen Boxen mit Kartenanzahl und Auswahlbutton. Leere Boxen sind deaktiviert, Papierkorb-Boxen ausgeschlossen. Die bestehende Freigabebestätigung bleibt vor jedem Publizieren bestehen. Alle Oberflächen, Texte, Auswahlzustände, Eingabefelder, Buttons, Scrollbalken und Symbole im Bibliotheksbereich nutzen die vorhandenen Theme-Variablen. Keine neue Datenbankmigration; Veröffentlichungen bleiben erhalten. 84 JavaScript-Tests bestehen, einschließlich Auswahl der richtigen Box und Ausschluss gelöschter Boxen.
+
+## Rückmeldung beim Veröffentlichen
+
+„Jetzt veröffentlichen“ prüft die Freigabe und den aktuellen Account jetzt ausdrücklich im Submit-Handler. Statt einer ausschließlich nativen Pflichtfeldprüfung oder stillen Rückkehr erscheinen Hinweise, Uploadstatus, Erfolg oder Fehler im Bibliotheksbereich. Die Freigabe bleibt erforderlich; ungültige Titel und Karten werden weiterhin vor dem Upload abgelehnt. Der Entwurf kopiert nur die Karten statt einer strukturierten Vollkopie aller lokalen Metadaten. Drei zusätzliche Regressionstests prüfen fehlende Freigabe, vollständigen Upload einschließlich Speicherung der Verknüpfung sowie Fehler und erneutes Versuchen.
