@@ -208,3 +208,7 @@ Die Bibliothek hat einen eigenen Hotbar-Tab zwischen Home und Kosmetik; Home ble
 ## Sichtbare Freigabe beim Box-Upload
 
 Die Freigabe ist eine hervorgehobene, vollständig antippbare Zeile „Box zum Teilen freigeben“. Ein festes 26-Pixel-Kontrollfeld und ein SVG-Haken ersetzen die vom Browser abhängige Darstellung; die Checkbox setzt globale Eingabe-Flex- und Paddingregeln explizit zurück. Tastaturfokus und native Checkbox-Semantik bleiben erhalten, die Freigabe startet weiterhin ausgeschaltet. Theme-Farben gelten auch für Rahmen und Haken.
+
+## Stabilerer Start über die installierte Verknüpfung
+
+App-Dateien warten höchstens fünf Sekunden auf das Netzwerk, bevor die gespeicherte öffentliche App-Datei verwendet wird. Auch HTTP-Fehler nutzen vorhandene Cache-Dateien. Cache-Schreibfehler verhindern keine erfolgreiche Netzwerkauslieferung. API-/Accountantworten bleiben vom Service Worker ausgeschlossen. Ein früher Inline-Startwächter vor allen externen Styles/Skripten zeigt nach zwölf Sekunden bei unvollständigem Laden „Erneut starten“, ohne Karten, Session oder Gerätebindung zu löschen. Vollständiges Nachladen entfernt die Hilfe wieder. Wiederaufgenommene App-Fenster prüfen auf Service-Worker-Updates ohne erzwungenes Neuladen. Prüfung auf einem echten installierten Android-/iPad-Client steht aus.

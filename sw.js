@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='flip-shell-community-consent-1';
+const CACHE='flip-shell-startup-1';
 const FILES=['./','./adsense.js','./adsense.css','./index.html','./community-core.js?v=1','./community.js?v=4','./community.css?v=3','./accounts.js?v=community-1','./accounts.css?v=admin-tools-1','./account-config.js','./account-store.js','./account-core.js?v=trash-1','./box-trash.js?v=1','./learning-core.js?v=2','./quest-ranking.js?v=3','./activity.js','./banners-core.js?v=2','./banners.js?v=3','./banners-admin.js?v=4','./banner-timeline-core.js?v=1','./banner-timeline.js?v=1','./banners.css?v=4','./learn-layout.css?v=5','./quests.css?v=1','./learn-layout.js?v=2','./install.js','./manifest.webmanifest','./flip-icon-32.png','./flip-icon-180.png','./flip-icon-192.png','./flip-icon-512.png'];
 const STATIC=new Set(FILES.map(file=>new URL(file,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES);await self.skipWaiting()})()));
@@ -11,8 +11,16 @@ self.addEventListener('fetch',event=>{
  const navigation=request.mode==='navigate'&&(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html');
  if(!navigation&&!STATIC.has(url.href))return;
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE);
-  try{const response=await fetch(request);if(response.ok)await cache.put(navigation?new URL('./',scope).href:request,response.clone());return response}
-  catch(error){const cached=await cache.match(navigation?new URL('./',scope).href:request);if(cached)return cached;throw error}
+  // A stalled connection must not keep an installed app on its splash screen.
+  let cache;try{cache=await caches.open(CACHE)}catch{}
+  const key=navigation?new URL('./',scope).href:request;
+  let timer;const controller=new AbortController();
+  try{
+   const response=await Promise.race([fetch(request,{signal:controller.signal}),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('App shell request timed out'))},5000)})]);
+   if(!response.ok){const fallback=await cache?.match(key).catch(()=>null);if(fallback)return fallback;return response}
+   if(cache){const write=cache.put(key,response.clone()).catch(()=>{});event.waitUntil?.(write)}
+   return response;
+  }catch(error){const cached=await cache?.match(key).catch(()=>null);if(cached)return cached;throw error}
+  finally{clearTimeout(timer)}
  })());
 });
