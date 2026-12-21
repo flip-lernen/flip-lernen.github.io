@@ -1,11 +1,13 @@
 // Separate guest and account caches. Auth tokens and admin device credentials are never synced.
 (() => {
  const keys=['flip_neon_boxes','flip_wallet','flip_learning_streak','flip_progress_settings','flip_practice_reminder','flip_answer_keys','flip_latin_draft'];
+ let guestNumber=localStorage.getItem('flip_guest_number');
+ if(!/^\d{12}$/.test(guestNumber||'')){const values=crypto.getRandomValues(new Uint32Array(2));guestNumber=String(values[0]).padStart(10,'0').slice(-6)+String(values[1]).padStart(10,'0').slice(-6);localStorage.setItem('flip_guest_number',guestNumber)}
  const active=sessionStorage.getItem('flip_active_user');
  const prefix=active ? `flip_user:${active}:` : '';
  let ready=false;
  window.FLIPStore={
-  keys, user:active,
+  keys, user:active,guestNumber,
   getItem:key=>localStorage.getItem(prefix+key),
   setItem(key,value){
    if(!keys.includes(key))throw Error('Unknown storage key');

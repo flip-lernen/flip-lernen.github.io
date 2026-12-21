@@ -41,11 +41,15 @@
   return m.slice(0,200);
  };
  function gate(mode,text=''){
-  panel.hidden=false;$('accountForm').hidden=mode!=='login';$('accountWaiting').hidden=mode!=='waiting';$('accountOwnerSetup').hidden=!identity?.owner||trusted||!!identity.device_bound;$('accountConflict').hidden=mode!=='conflict';$('accountMigration').hidden=mode!=='migration';
+  $('accountGuestContinue').hidden=mode!=='login';panel.hidden=false;$('accountForm').hidden=mode!=='login';$('accountWaiting').hidden=mode!=='waiting';$('accountOwnerSetup').hidden=!identity?.owner||trusted||!!identity.device_bound;$('accountConflict').hidden=mode!=='conflict';$('accountMigration').hidden=mode!=='migration';
   $('accountDeviceRequest').hidden=mode!=='waiting'||!identity?.owner||trusted||!identity.device_bound;
   message.textContent=text;document.body.classList.add('account-blocked');
   $('accountApp').inert=true;document.querySelector('.mast').inert=true;
   if(mode==='login')$('accountUsername').focus();
+ }
+ function openGuest(){
+  if(store.user){sessionStorage.removeItem('flip_active_user');location.reload();return}
+  ready=false;trusted=false;offlineMode=false;identity=null;store.ready();closeGate();redrawAccount();status('Gast · auf diesem Gerät gespeichert');
  }
  function closeGate(){panel.hidden=true;document.body.classList.remove('account-blocked');$('accountApp').inert=false;document.querySelector('.mast').inert=false}
  function randomSecret(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')}
@@ -63,7 +67,7 @@
  }
  async function rpc(name,args={}){await refresh();if(name==='flip_load'||name==='flip_save'||name==='flip_activity')args={...args,p_device:identity?.owner?device():null};return request('/rest/v1/rpc/'+name,args,session.access_token)}
  function redrawAccount(){
-  $('accountButton').textContent=identity?identity.username+(trusted&&(requestCount+deviceRequestCount)?' · '+(requestCount+deviceRequestCount):''):'Anmelden';
+  $('accountButton').textContent=identity?identity.username+(trusted&&(requestCount+deviceRequestCount)?' · '+(requestCount+deviceRequestCount):''):'Gast '+store.guestNumber+' · Anmelden +50';$('accountButton').title=identity?'Profil öffnen':'Gast '+store.guestNumber+' · Anmelden und einmalig 50 Münzen erhalten';
   $('accountName').textContent=identity?.username||'Gast';
   $('accountAdmin').hidden=!hasPanel();
   $('accountAdminLabel').textContent=trusted?'Admin-Panel':'Verwaltung';$('accountRequestCount').hidden=!can('view_requests');
@@ -141,7 +145,9 @@
    }
    return activate(identity.id,payload,remote.revision);
   }
-  ready=true;store.ready();closeGate();status('Gespeichert');redrawAccount();activity?.start();if(can('view_requests'))adminRequests();if(trusted)loadDevices(false);
+  // Claim only after local migration/synchronization has settled. The server ledger is account-wide.
+  let welcomePending=false;try{const reward=await rpc('flip_welcome_bonus',{p_revision:store.revision(),p_device:identity.owner?device():null});if(reward.bonus===50)return activate(identity.id,reward.payload,reward.revision)}catch{welcomePending=true;}
+  ready=true;store.ready();closeGate();status(welcomePending?'Gespeichert · Anmeldebonus noch ausstehend':'Gespeichert');redrawAccount();activity?.start();if(can('view_requests'))adminRequests();if(trusted)loadDevices(false);
  }
  window.FLIPAccount={
   async communityRpc(name,args={}){if(!ready||offlineMode||!panel.hidden)throw Error('ONLINE_ACCOUNT_REQUIRED');if(!['flip_community_publish','flip_community_list','flip_community_get','flip_community_visibility'].includes(name))throw Error('INVALID_COMMUNITY_ACTION');return rpc(name,{...args,p_device:identity?.owner?device():null})},
@@ -161,6 +167,7 @@
   open(){if(identity){$('accountMenu').showModal();redrawAccount()}else gate('login')}
  };
  $('accountButton').onclick=()=>FLIPAccount.open();
+ $('accountGuestContinue').onclick=()=>{if(session||store.user)logout();else openGuest()};
  $('accountForm').onsubmit=async event=>{
   event.preventDefault();message.textContent='';const submit=$('accountSubmit');submit.disabled=true;
   try{
@@ -418,10 +425,10 @@
  }
  redrawAccount();
  gate('login');sessionStorage.removeItem('flip_guest_started');
- if(!config.url||!config.publishableKey){message.textContent='Für den ersten Start ist eine Online-Anmeldung erforderlich.';return}
+ if(!config.url||!config.publishableKey){openGuest();return}
  try{
   const pending=localStorage.getItem('flip_admin_device_pending');if(pending&&!device())localStorage.setItem('flip_admin_device',pending);
   session=JSON.parse(localStorage.getItem('flip_auth_session')||'null');
-  if(session)await openAccount();
+  if(session)await openAccount();else openGuest();
  }catch(e){if(isNetworkFailure(e)&&openVerifiedOffline())return;gate('login',isNetworkFailure(e)?'Verbinde dich für die erste Anmeldung mit dem Internet.':errorText(e))}
 })();
